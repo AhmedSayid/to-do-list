@@ -28,7 +28,7 @@ class RegisterController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = '/projects.index';
+    protected $redirectTo = '/projects';
 
     /**
      * Create a new controller instance.

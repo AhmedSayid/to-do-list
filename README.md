@@ -16,6 +16,8 @@
 بعد تحديث الكود، شغّل `php artisan migrate --force` و`php artisan storage:link` و`php artisan optimize`.
 على إعداد Nginx الحالي، يحتاج مجلد `storage` إلى صلاحية العبور للمستخدم الذي يقدّم الصور؛ الصلاحية `751` تسمح بالعبور دون عرض قائمة محتوياته. رابط `public/storage` يشير إلى `storage/app/public`، والمرفقات العامة فقط تُحفظ هناك.
 
+قاعدة SQLite تحتاج أيضًا أن يكون **مجلد** `database` مملوكًا لمستخدم PHP (`elhawy`) وقابلًا للكتابة، وليس ملف القاعدة وحده، لإنشاء ملفات المعاملات. بعد فك أرشيف تحديث بصلاحية root شغّل `sudo bash tools/fix-runtime-permissions.sh`؛ يحافظ على صلاحيات المجلد `750` وملف القاعدة `600` ويصلح صلاحية عبور الصور دون فتح بقية الملفات.
+
 ## تشغيل نسخة جديدة
 
 يتطلب PHP 8.3 أو أحدث وComposer، مع إضافات SQLite وmbstring وfileinfo وintl.
