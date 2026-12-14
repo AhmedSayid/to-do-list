@@ -9,7 +9,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Project extends Model
 {
-    protected $fillable = ['name', 'priority', 'color' , 'user_id'];
+    protected $fillable = ['name', 'priority', 'color', 'user_id', 'position'];
+
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('position')->orderByDesc('id');
+    }
 
     public function user(): BelongsTo
     {

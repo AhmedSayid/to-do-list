@@ -40,11 +40,12 @@
         <span class="nav-caption">مساحتك</span>
         <nav><a class="nav-link {{ request()->routeIs('projects.index') ? 'active' : '' }}" href="{{ route('projects.index') }}"><x-workspace-icon name="grid" />نظرة عامة <span class="nav-key">⌘ 1</span></a></nav>
         <div class="sidebar-heading"><span class="nav-caption">المشاريع</span><button class="icon-button" data-open="project-dialog" aria-label="إنشاء مشروع"><x-workspace-icon name="plus" /></button></div>
-        <nav class="project-nav">
+        <nav class="project-nav" data-project-sort="sidebar" data-reorder-url="{{ route('projects.reorder') }}">
             @foreach(($projects ?? collect()) as $navProject)
-            <a class="nav-link {{ request()->route('project')?->id === $navProject->id ? 'active' : '' }}" href="{{ route('projects.show', $navProject) }}"><span class="project-dot" style="--project-color:{{ $navProject->color }}"></span><span class="ellipsis">{{ $navProject->name }}</span><span class="nav-count">{{ $navProject->tasks_count ?? 0 }}</span></a>
+            <div class="project-nav-item" data-project-id="{{ $navProject->id }}" draggable="true"><a draggable="false" class="nav-link {{ request()->route('project')?->id === $navProject->id ? 'active' : '' }}" href="{{ route('projects.show', $navProject) }}"><span class="project-dot" style="--project-color:{{ $navProject->color }}"></span><span class="ellipsis">{{ $navProject->name }}</span><span class="nav-count">{{ $navProject->tasks_count ?? 0 }}</span></a>@include('partials.project-order-controls')</div>
             @endforeach
         </nav>
+        @if(Auth::user()->is_admin)<a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}"><x-workspace-icon name="grid" />إدارة المستخدمين</a>@endif
         <div class="sidebar-bottom"><div class="small-note"><x-workspace-icon name="spark" /><strong>خطوة صغيرة، فرق كبير.</strong><p>ركّز على مهمة واحدة.<br>والباقي هييجي خطوة بخطوة.</p><div class="mini-path"><span></span><span></span><span></span><x-workspace-icon name="check" /></div></div>
         <button class="theme-toggle" data-theme-toggle><x-workspace-icon name="moon" /><span>الوضع الداكن</span><span class="toggle-track"></span></button>
         <div class="user-profile"><a class="profile-link" href="{{ route('profile.edit') }}" title="تعديل الملف الشخصي"><span class="avatar">{{ mb_substr(Auth::user()->name, 0, 1) }}</span><span class="ellipsis"><strong>{{ Auth::user()->name }}</strong><small>تعديل الملف الشخصي</small></span></a><form method="POST" action="{{ route('logout') }}">@csrf<button class="icon-button" title="تسجيل الخروج" aria-label="تسجيل الخروج"><x-workspace-icon name="logout" /></button></form></div></div>

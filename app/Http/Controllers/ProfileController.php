@@ -9,7 +9,7 @@ class ProfileController extends Controller
 {
     public function edit(Request $request)
     {
-        $projects = Project::where('user_id', $request->user()->id)->withCount('tasks')->latest()->get();
+        $projects = Project::where('user_id', $request->user()->id)->withCount('tasks')->ordered()->get();
         return view('profile.edit', ['user' => $request->user(), 'projects' => $projects]);
     }
 

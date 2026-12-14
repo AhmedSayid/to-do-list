@@ -182,6 +182,72 @@
         const card = dragged; card.classList.remove('dragging'); dragged = null; $$('[data-stage]', board).forEach(list => list.classList.remove('drag-over')); moveTask(card, target, before);
     });
     board?.addEventListener('dragend', () => { dragged?.classList.remove('dragging'); dragged = null; $$('[data-stage]', board).forEach(list => list.classList.remove('drag-over')); });
+    const projectSorts = $$('[data-project-sort]');
+    const projectItems = container => $$('[data-project-id]', container);
+    const projectIds = container => projectItems(container).map(item => item.dataset.projectId);
+    const orderFiltered = container => container.dataset.projectSort === 'dashboard' && (($('#project-search')?.value || '').trim() || $('#project-filter')?.value !== 'all');
+    function projectOrderButtons() {
+        projectSorts.forEach(container => {
+            const items = projectItems(container);
+            items.forEach((item, i) => {
+                $('[data-project-move="up"]', item).disabled = i === 0;
+                $('[data-project-move="down"]', item).disabled = i === items.length - 1;
+            });
+        });
+    }
+    function syncProjectOrder(ids) {
+        projectSorts.forEach(container => {
+            const items = new Map(projectItems(container).map(item => [item.dataset.projectId, item]));
+            const addButton = $('.new-project-card', container);
+            ids.forEach(id => { if (items.has(id)) container.insertBefore(items.get(id), addButton); });
+        });
+        projectOrderButtons();
+    }
+    async function saveProjectOrder(container, ids) {
+        if (busy) return;
+        if (orderFiltered(container)) { toast('اعرض كل المشاريع وامسح البحث الأول عشان ترتّبها.'); return; }
+        const previous = projectIds(container); if (previous.join() === ids.join()) return;
+        busy = true; projectSorts.forEach(c => c.setAttribute('aria-busy', 'true'));
+        syncProjectOrder(ids);
+        try { await request(container.dataset.reorderUrl, 'POST', { project_ids: ids.map(Number) }); toast('تم حفظ ترتيب المشاريع'); }
+        catch (err) { syncProjectOrder(previous); toast(err.message); }
+        finally { busy = false; projectSorts.forEach(c => c.removeAttribute('aria-busy')); }
+    }
+    let draggedProject = null;
+    projectSorts.forEach(container => {
+        container.addEventListener('click', e => {
+            const button = e.target.closest('[data-project-move]'); if (!button) return;
+            const item = button.closest('[data-project-id]'); const ids = projectIds(container); const from = ids.indexOf(item.dataset.projectId);
+            const to = from + (button.dataset.projectMove === 'up' ? -1 : 1); if (to < 0 || to >= ids.length) return;
+            [ids[from], ids[to]] = [ids[to], ids[from]]; saveProjectOrder(container, ids);
+        });
+        container.addEventListener('dragstart', e => {
+            const handle = e.target.closest('[data-project-drag]');
+            if (!handle || busy || orderFiltered(container)) { e.preventDefault(); return; }
+            draggedProject = handle.closest('[data-project-id]'); draggedProject.classList.add('project-dragging');
+            e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', draggedProject.dataset.projectId);
+        });
+        container.addEventListener('dragover', e => {
+            if (!draggedProject || draggedProject.closest('[data-project-sort]') !== container || busy) return;
+            e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+            projectItems(container).forEach(item => item.classList.remove('project-drop-target'));
+            e.target.closest('[data-project-id]')?.classList.add('project-drop-target');
+        });
+        container.addEventListener('drop', e => {
+            if (!draggedProject || draggedProject.closest('[data-project-sort]') !== container) return;
+            e.preventDefault(); const target = e.target.closest('[data-project-id]');
+            if (target && target !== draggedProject) {
+                const ids = projectIds(container).filter(id => id !== draggedProject.dataset.projectId);
+                const rect = target.getBoundingClientRect(); const index = ids.indexOf(target.dataset.projectId) + (e.clientY > rect.top + rect.height / 2 ? 1 : 0);
+                ids.splice(index, 0, draggedProject.dataset.projectId); saveProjectOrder(container, ids);
+            }
+            projectItems(container).forEach(item => item.classList.remove('project-dragging', 'project-drop-target')); draggedProject = null;
+        });
+        container.addEventListener('dragend', () => {
+            projectItems(container).forEach(item => item.classList.remove('project-dragging', 'project-drop-target')); draggedProject = null;
+        });
+    });
+    projectOrderButtons();
     $$('dialog[data-reopen]').forEach(dialog => dialog.showModal());
     window.addEventListener('pageshow', () => { $$('button:disabled').forEach(btn => { btn.disabled = false; if (btn.dataset.originalLabel) btn.innerHTML = btn.dataset.originalLabel; }); });
 })();
