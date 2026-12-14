@@ -1,0 +1,4 @@
+@extends('layouts.app')
+@section('content')
+<div class="auth-shell"><section class="auth-story"><a class="brand" href="{{ url('/') }}"><span class="brand-mark"><x-workspace-icon name="check" /></span><span>مميّز<span class="brand-sub">مساحة لأفكارك الكبيرة</span></span></a><div><div class="eyebrow">رتّب أفكارك. اصنع يومك.</div><h1>مساحة هادئة.<br>أفكار كبيرة.<br><span>إنجازات مميّزة.</span></h1><p>كل مشاريعك ومهامك في مكان واحد.<br>عشان تركز على اللي يستاهل وقتك.</p><div class="auth-art" aria-hidden="true"><span class="auth-art-star">✳</span><div><span>✓</span> خطوة صغيرة كل يوم</div><div><span>✓</span> أقرب لأهدافك</div></div></div><small>من أول فكرة، لآخر علامة صح.</small></section><section class="auth-form-panel">@yield('auth-content')<p class="auth-switch"><a href="{{ route('login') }}">العودة لتسجيل الدخول</a></p></section></div>
+@endsection

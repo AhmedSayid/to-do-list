@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Project;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class ProjectController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
+    public function index()
+    {
+        $userId = Auth::id();
+        if (!$userId) return redirect()->route('login');
+
+        $projects = Project::where('user_id', $userId)->withCount(['tasks', 'tasks as done_count' => fn ($q) => $q->where('stage', 'done'), 'tasks as active_count' => fn ($q) => $q->where('stage', 'in_progress')])->latest()->get();
+        return view('projects.index', compact('projects'));
+    }
+
+    public function store(Request $request)
+    {
+        $userId = Auth::id();
+        if (!$userId) return redirect()->route('login');
+
+        $data = $request->validate([
+            'name'     => 'required|string|max:255',
+            'priority' => 'required|in:low,medium,high',
+
+            'color'    => ['required', 'regex:/^#([A-Fa-f0-9]{6})$/'],
+        ]);
+
+
+        $project = Project::create(array_merge($data, ['user_id' => $userId]));
+
+        return redirect()
+            ->route('projects.show', $project)
+            ->with('status', 'تم إنشاء المشروع');
+    }
+
+    public function show(Project $project)
+    {
+        abort_unless($project->user_id === Auth::id(), 403);
+
+        $projects   = Project::where('user_id', Auth::id())->withCount('tasks')->get();
+        $todo       = $project->tasks()->where('stage', 'todo')->get();
+        $inProgress = $project->tasks()->where('stage', 'in_progress')->get();
+        $done       = $project->tasks()->where('stage', 'done')->get();
+
+
+        return view('projects.show', compact('projects', 'project', 'todo', 'inProgress', 'done'));
+    }
+
+    public function destroy(Project $project)
+    {
+        abort_unless($project->user_id === Auth::id(), 403);
+        $project->delete();
+        return response()->json(['ok' => true]);
+    }
+}
