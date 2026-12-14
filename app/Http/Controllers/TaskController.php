@@ -24,6 +24,7 @@ class TaskController extends Controller
 
         $data = $request->validate([
             'title' => 'required|string|max:255',
+            'notes' => 'nullable|string|max:10000',
             'stage' => ['required', Rule::in(['todo', 'in_progress', 'done'])],
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
         ]);
@@ -38,6 +39,7 @@ class TaskController extends Controller
         Task::create([
             'project_id' => $project->id,
             'title'      => $data['title'],
+            'notes'      => $data['notes'] ?? null,
             'stage'      => $data['stage'],
             'position'   => $max + 1,
             'image_path' => $imagePath,
@@ -75,6 +77,7 @@ class TaskController extends Controller
         abort_unless($project->user_id === Auth::id() && $task->project_id === $project->id, 403);
         $data = $request->validate([
             'title' => 'required|string|max:255',
+            'notes' => 'nullable|string|max:10000',
             'stage' => ['required', Rule::in(['todo', 'in_progress', 'done'])],
         ]);
         if ($task->stage !== $data['stage']) {

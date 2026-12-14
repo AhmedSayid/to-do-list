@@ -109,17 +109,31 @@
     }
     if (board) { try { setView(localStorage.getItem('momayaz-view') || 'board'); } catch (_) {} }
     const taskDialog = $('#task-dialog');
+    let detailCard = null;
     document.addEventListener('click', e => {
         const add = e.target.closest('[data-new-task]');
         if (add && taskDialog) {
             const form = $('#task-form'); form.reset(); form.action = form.dataset.createUrl; $('[name="_method"]', form).value = 'POST'; $('[name="_edit_task"]', form).value = '';
-            $('#task-stage').value = add.dataset.newTask; $('#task-dialog-title').textContent = 'إيه الخطوة الجاية؟'; $('#task-submit').textContent = 'إضافة المهمة'; $('#image-field').hidden = false; taskDialog.showModal(); $('#task-title').focus();
+            $('#task-notes').value = ''; $('#task-stage').value = add.dataset.newTask; $('#task-dialog-title').textContent = 'إيه الخطوة الجاية؟'; $('#task-submit').textContent = 'إضافة المهمة'; $('#image-field').hidden = false; taskDialog.showModal(); $('#task-title').focus();
         }
         const edit = e.target.closest('[data-edit-task]');
         if (edit && taskDialog) {
             const card = edit.closest('.task-card'); const form = $('#task-form'); form.reset(); form.action = card.dataset.updateUrl;
             $('[name="_method"]', form).value = 'PATCH'; $('[name="_edit_task"]', form).value = card.dataset.id; $('#task-title').value = card.dataset.title; $('#task-stage').value = card.closest('[data-stage]').dataset.stage;
+            $('#task-notes').value = card.dataset.notes || '';
             $('#task-dialog-title').textContent = 'تفاصيل تصنع الفرق.'; $('#task-submit').textContent = 'حفظ التغييرات'; $('#image-field').hidden = true; taskDialog.showModal(); $('#task-title').focus();
+        }
+        const details = e.target.closest('[data-task-details]');
+        if (details) {
+            detailCard = details.closest('.task-card');
+            $('#detail-title').textContent = detailCard.dataset.title;
+            $('#detail-notes').textContent = detailCard.dataset.notes || 'لسه مفيش ملاحظات للمهمة دي. تقدر تضيفها من تعديل المهمة.';
+            $('#detail-stage').textContent = $('.stage-select option:checked', detailCard).textContent;
+            $('#task-details-dialog').showModal();
+        }
+        if (e.target.closest('[data-edit-details]') && detailCard) {
+            $('#task-details-dialog').close();
+            $('[data-edit-task]', detailCard).click();
         }
         const image = e.target.closest('[data-image]');
         if (image) { $('#preview-image').src = image.dataset.image; $('#preview-image').alt = image.dataset.caption; $('#preview-caption').textContent = image.dataset.caption; $('#image-dialog').showModal(); }

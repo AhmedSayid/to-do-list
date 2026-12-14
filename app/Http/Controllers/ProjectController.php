@@ -55,6 +55,22 @@ class ProjectController extends Controller
         return view('projects.show', compact('projects', 'project', 'todo', 'inProgress', 'done'));
     }
 
+    public function update(Request $request, Project $project)
+    {
+        abort_unless($project->user_id === Auth::id(), 403);
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'color' => ['required', 'regex:/^#([A-Fa-f0-9]{6})$/'],
+        ], [
+            'name.required' => 'اكتب اسم المشروع.',
+            'name.max' => 'اسم المشروع لازم يكون 255 حرف أو أقل.',
+            'color.required' => 'اختار لون المشروع.',
+            'color.regex' => 'اختار لون صحيح للمشروع.',
+        ]);
+        $project->update($data);
+        return to_route('projects.show', $project)->with('status', 'تم تحديث اسم المشروع ولونه');
+    }
+
     public function destroy(Project $project)
     {
         abort_unless($project->user_id === Auth::id(), 403);

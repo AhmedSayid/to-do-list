@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
   const errors=[]; page.on('pageerror', e=>errors.push(e.message));
   page.on('response', r=>{if(r.status()>=400 && !r.url().includes('favicon.ico')) errors.push(r.status()+': '+r.url());});
   await page.goto('http://127.0.0.1:8089/login');
-  assert.equal(await page.title(),'أهلًا بعودتك · مميز');
+  assert.equal(await page.title(),'أهلًا بعودتك · توتو كوتي');
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:'artifacts/login-light.png',fullPage:true});
   await context.addCookies([JSON.parse(fs.readFileSync('artifacts/local-session.json','utf8'))]);

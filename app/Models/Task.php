@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Task extends Model
 {
     // app/Models/Task.php
-    protected $fillable = ['project_id', 'title', 'stage', 'position', 'image_path'];
+    protected $fillable = ['project_id', 'title', 'notes', 'stage', 'position', 'image_path'];
 
     public function project(): BelongsTo
     {

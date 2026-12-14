@@ -4,7 +4,7 @@ $root = dirname(__DIR__);
 chdir($root);
 if (file_exists('.env') && !file_exists('.env.server-backup')) copy('.env', '.env.server-backup');
 $env = file_get_contents('.env.example');
-$settings = ['APP_NAME' => '"Momayaz Tasks"', 'APP_ENV' => 'local', 'APP_DEBUG' => 'true', 'APP_URL' => 'http://127.0.0.1:8089', 'APP_LOCALE' => 'ar', 'APP_TIMEZONE' => 'Africa/Cairo', 'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => '"'.str_replace('\\', '/', $root).'/database/database.sqlite"', 'SESSION_DRIVER' => 'file', 'CACHE_STORE' => 'file', 'QUEUE_CONNECTION' => 'sync', 'MAIL_MAILER' => 'log'];
+$settings = ['APP_NAME' => '"توتو كوتي"', 'APP_ENV' => 'local', 'APP_DEBUG' => 'true', 'APP_URL' => 'http://127.0.0.1:8089', 'APP_LOCALE' => 'ar', 'APP_TIMEZONE' => 'Africa/Cairo', 'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => '"'.str_replace('\\', '/', $root).'/database/database.sqlite"', 'SESSION_DRIVER' => 'file', 'CACHE_STORE' => 'file', 'QUEUE_CONNECTION' => 'sync', 'MAIL_MAILER' => 'log'];
 $settings['PUBLIC_STORAGE_PATH'] = '"'.str_replace('\\', '/', $root).'/public/storage"';
 foreach ($settings as $key => $value) {
     $env = preg_replace('/^'.preg_quote($key, '/').'=.*$/m', $key.'='.$value, $env, -1, $count);

@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#d1f267">
-    <title>@yield('title', 'مساحة عملك') · مميز</title>
+    <title>@yield('title', 'مساحة عملك') · {{ config('app.name', 'توتو كوتي') }}</title>
     <script>try{document.documentElement.dataset.theme=localStorage.getItem('momayaz-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="stylesheet" href="{{ asset('css/workspace.css') }}">
-    <script defer src="{{ asset('js/workspace.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('css/workspace.css') }}?v={{ filemtime(public_path('css/workspace.css')) }}">
+    <script defer src="{{ asset('js/workspace.js') }}?v={{ filemtime(public_path('js/workspace.js')) }}"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="svg-defs" aria-hidden="true"><defs>
@@ -35,7 +35,7 @@
 @auth
 <div class="app-shell">
     <aside class="app-sidebar" id="sidebar" aria-label="التنقل الرئيسي">
-        <a class="brand" href="{{ route('projects.index') }}"><span class="brand-mark"><x-workspace-icon name="check" /></span><span>مميّز<span class="brand-sub">مساحة لأفكارك الكبيرة</span></span></a>
+        <a class="brand" href="{{ route('projects.index') }}"><span class="brand-mark"><x-workspace-icon name="check" /></span><span>{{ config('app.name', 'توتو كوتي') }}<span class="brand-sub">مساحة لأفكارك الكبيرة</span></span></a>
         <div class="workspace-label"><span class="workspace-avatar">{{ mb_substr(Auth::user()->name, 0, 1) }}</span><span>مساحة العمل الشخصية<small>كل شيء في مكان واحد</small></span><span class="tiny-dot"></span></div>
         <span class="nav-caption">مساحتك</span>
         <nav><a class="nav-link {{ request()->routeIs('projects.index') ? 'active' : '' }}" href="{{ route('projects.index') }}"><x-workspace-icon name="grid" />نظرة عامة <span class="nav-key">⌘ 1</span></a></nav>
@@ -51,7 +51,7 @@
     </aside>
     <div class="sidebar-scrim" data-close-sidebar></div>
     <div class="app-content"><header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-menu" data-sidebar-toggle aria-controls="sidebar" aria-expanded="false" aria-label="القائمة"><x-workspace-icon name="menu" /></button><span>مساحة العمل</span><span class="breadcrumb-slash">/</span><strong>@yield('breadcrumb', 'نظرة عامة')</strong></div><div class="topbar-end"><span class="today-date">{{ now()->format('d / m / Y') }}</span><span class="topbar-divider"></span><span class="online-dot"></span><span>يوم جديد، إنجاز جديد</span></div></header>
-    <main id="main" class="main-content">@include('partials.feedback') @yield('content')</main><footer class="app-footer"><span>صُنع للمزيد من الوضوح، والقليل من الزحام.</span><span>مميّز <span class="accent-star">✳</span></span></footer></div>
+    <main id="main" class="main-content">@include('partials.feedback') @yield('content')</main><footer class="app-footer"><span>صُنع للمزيد من الوضوح، والقليل من الزحام.</span><span>{{ config('app.name', 'توتو كوتي') }} <span class="accent-star">✳</span></span></footer></div>
 </div>
 @include('partials.project-dialog')
 @else
