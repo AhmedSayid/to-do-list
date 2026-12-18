@@ -141,7 +141,24 @@
     $$('form').forEach(form => form.addEventListener('submit', e => {
         const file = $('input[type="file"]', form)?.files[0];
         if (file && file.size > 2 * 1024 * 1024) { e.preventDefault(); toast('حجم الصورة أكبر من 2 MB. اختار صورة أصغر.'); return; }
-        const button = $('button[type="submit"]', form); if (button) { button.dataset.originalLabel = button.innerHTML; button.disabled = true; button.textContent = 'جارٍ الحفظ…'; }
+        if (form.dataset.submitting === 'true') { e.preventDefault(); return; }
+        const button = e.submitter || $('button[type="submit"], button:not([type])', form);
+        if (button) { button.dataset.originalLabel = button.innerHTML; button.disabled = true; button.textContent = 'جارٍ الحفظ…'; }
+        if (form.matches('[data-refresh-csrf]')) {
+            e.preventDefault(); form.dataset.submitting = 'true';
+            fetch(form.dataset.refreshCsrf, {credentials:'same-origin', cache:'no-store', headers:{'Accept':'application/json'}})
+                .then(async response => {
+                    if (!response.ok || response.redirected) throw new Error('تعذّر تجديد الجلسة. حاول مرة تانية.');
+                    const data = await response.json();
+                    if (typeof data.token !== 'string' || !data.token) throw new Error('تعذّر تجديد الجلسة.');
+                    $('[name="_token"]', form).value = data.token;
+                    HTMLFormElement.prototype.submit.call(form);
+                }).catch(error => {
+                    delete form.dataset.submitting;
+                    if (button) { button.disabled = false; button.innerHTML = button.dataset.originalLabel; }
+                    toast(error.message || 'تعذّر الاتصال. حاول مرة تانية.');
+                });
+        }
     }));
     // Persist the destination in one request. The source task order remains valid.
     // Restore the exact original position on any network/server error.
@@ -249,5 +266,10 @@
     });
     projectOrderButtons();
     $$('dialog[data-reopen]').forEach(dialog => dialog.showModal());
-    window.addEventListener('pageshow', () => { $$('button:disabled').forEach(btn => { btn.disabled = false; if (btn.dataset.originalLabel) btn.innerHTML = btn.dataset.originalLabel; }); });
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) { location.reload(); return; }
+        $$('form[data-submitting]').forEach(form => delete form.dataset.submitting);
+        $$('button:disabled').forEach(btn => { btn.disabled = false; if (btn.dataset.originalLabel) btn.innerHTML = btn.dataset.originalLabel; });
+        projectOrderButtons();
+    });
 })();

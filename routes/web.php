@@ -11,6 +11,7 @@ use App\Http\Controllers\ProfileController;
 Route::get('/', fn() => redirect()->route('projects.index'));
 
 Auth::routes();
+Route::get('/session/csrf', \App\Http\Controllers\CsrfTokenController::class)->name('session.csrf');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
